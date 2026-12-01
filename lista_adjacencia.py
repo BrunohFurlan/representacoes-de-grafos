@@ -1,9 +1,5 @@
 grafo = {}
 
-# Peso de cada aresta (usado pelo Dijkstra)
-# Exemplo: pesos[("A", "B")] = 4
-pesos = {}
-
 
 def inserir_vertice(v):
     if v in grafo:
@@ -13,20 +9,15 @@ def inserir_vertice(v):
         print("Vertice inserido!")
 
 
-def inserir_aresta(v1, v2, peso):
+def inserir_aresta(v1, v2):
     if v1 not in grafo or v2 not in grafo:
         print("Vertice nao encontrado!")
-    elif peso < 0:
-        print("Peso negativo nao e permitido!")
     else:
         if v2 not in grafo[v1]:
             grafo[v1].append(v2)
 
         if v1 not in grafo[v2]:
             grafo[v2].append(v1)
-
-        pesos[(v1, v2)] = peso
-        pesos[(v2, v1)] = peso
 
         print("Aresta inserida!")
 
@@ -38,8 +29,6 @@ def remover_vertice(v):
         for vertice in grafo:
             if v in grafo[vertice]:
                 grafo[vertice].remove(v)
-                pesos.pop((vertice, v), None)
-                pesos.pop((v, vertice), None)
 
         del grafo[v]
 
@@ -55,9 +44,6 @@ def remover_aresta(v1, v2):
 
         if v1 in grafo[v2]:
             grafo[v2].remove(v1)
-
-        pesos.pop((v1, v2), None)
-        pesos.pop((v2, v1), None)
 
         print("Aresta removida!")
 
@@ -112,94 +98,7 @@ def verificar_percurso(percurso):
 
 def mostrar_grafo():
     for vertice in grafo:
-        vizinhos = []
-        for vizinho in grafo[vertice]:
-            vizinhos.append(vizinho + "(" + str(pesos[(vertice, vizinho)]) + ")")
-        print(vertice, ":", vizinhos)
-
-
-# ===================== DIJKSTRA =====================
-
-def dijkstra(origem):
-    infinito = float("inf")
-
-    distancias = {}
-    anteriores = {}
-    visitados = []
-
-    # 1) Toda distancia comeca como infinito, menos a da origem
-    for vertice in grafo:
-        distancias[vertice] = infinito
-        anteriores[vertice] = None
-    distancias[origem] = 0
-
-    # 2) Repete ate visitar todos os vertices
-    while len(visitados) < len(grafo):
-
-        # 2.1) Escolhe o vertice nao visitado com a menor distancia
-        atual = None
-        for vertice in grafo:
-            if vertice not in visitados:
-                if atual is None or distancias[vertice] < distancias[atual]:
-                    atual = vertice
-
-        # Se a menor distancia e infinito, o resto e inalcancavel
-        if distancias[atual] == infinito:
-            break
-
-        visitados.append(atual)
-
-        # 2.2) Relaxamento: tenta melhorar a distancia dos vizinhos
-        for vizinho in grafo[atual]:
-            nova_distancia = distancias[atual] + pesos[(atual, vizinho)]
-
-            if nova_distancia < distancias[vizinho]:
-                distancias[vizinho] = nova_distancia
-                anteriores[vizinho] = atual
-
-    return distancias, anteriores
-
-
-def montar_caminho(anteriores, destino):
-    # Volta do destino ate a origem e depois inverte
-    caminho = []
-    atual = destino
-
-    while atual is not None:
-        caminho.append(atual)
-        atual = anteriores[atual]
-
-    caminho.reverse()
-    return caminho
-
-
-def mostrar_distancias(origem):
-    if origem not in grafo:
-        print("Vertice nao encontrado!")
-    else:
-        distancias, anteriores = dijkstra(origem)
-
-        print("Menores distancias a partir de", origem, ":")
-        for vertice in grafo:
-            if distancias[vertice] == float("inf"):
-                print(vertice, ": inalcancavel")
-            else:
-                caminho = montar_caminho(anteriores, vertice)
-                print(vertice, ": custo", distancias[vertice], "| caminho:", " -> ".join(caminho))
-
-
-def menor_caminho(origem, destino):
-    if origem not in grafo or destino not in grafo:
-        print("Vertice nao encontrado!")
-    else:
-        distancias, anteriores = dijkstra(origem)
-
-        if distancias[destino] == float("inf"):
-            print("Nao existe caminho entre", origem, "e", destino)
-        else:
-            caminho = montar_caminho(anteriores, destino)
-            print("Menor caminho:", " -> ".join(caminho))
-            print("Custo total:", distancias[destino])
+        print(vertice, ":", grafo[vertice])
 
 
 while True:
@@ -213,8 +112,6 @@ while True:
     print("7 - Listar vizinhos")
     print("8 - Verificar percurso")
     print("9 - Mostrar grafo")
-    print("10 - Dijkstra: menores distancias a partir de um vertice")
-    print("11 - Dijkstra: menor caminho entre dois vertices")
     print("0 - Sair")
 
     opcao = input("Escolha uma opcao: ")
@@ -230,8 +127,7 @@ while True:
     elif opcao == "3":
         v1 = input("Digite o primeiro vertice: ")
         v2 = input("Digite o segundo vertice: ")
-        peso = int(input("Digite o peso da aresta: "))
-        inserir_aresta(v1, v2, peso)
+        inserir_aresta(v1, v2)
 
     elif opcao == "4":
         v1 = input("Digite o primeiro vertice: ")
@@ -257,15 +153,6 @@ while True:
 
     elif opcao == "9":
         mostrar_grafo()
-
-    elif opcao == "10":
-        origem = input("Digite o vertice de origem: ")
-        mostrar_distancias(origem)
-
-    elif opcao == "11":
-        origem = input("Digite o vertice de origem: ")
-        destino = input("Digite o vertice de destino: ")
-        menor_caminho(origem, destino)
 
     elif opcao == "0":
         print("Saindo...")
